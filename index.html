@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="style.css"><h1>Luz e Sombra</h1>
+<div id="gm">
+<label>Tipo<select id="p"></select></label>
+<label>Alcance (quadrados)<input id="r" type="range" min="1" max="30"><output id="o"></output></label>
+<label>Abertura em graus<input id="angle" type="number" min="20" max="360"></label>
+<label>Cor<input id="color" type="color"></label>
+<label>Efeito<select id="fx"><option>fixa<option>tremer<option>piscar<option>pulsar</select></label>
+<label>Revela mesmo sem linha de visão<input id="reveal" type="checkbox"></label>
+<div class="row"><button id="apply">Aplicar à seleção</button><button id="remove">Remover luz</button>
+<button id="all">Apagar/acender tudo</button><button id="fog">Ligar névoa</button></div>
+<details><summary>Chaves no mapa</summary><label>Chave<input id="kname" placeholder="ex.: chave do porão"></label><div class="row"><button id="mkkey">Transformar seleção em chave</button></div></details></div>
+<details><summary>Como usar</summary><ol>
+<li>Ligue a névoa.</li><li>Escolha a ferramenta Luz e Sombra na barra e desenhe as paredes.</li>
+<li>Selecione os tokens dos jogadores e aplique uma luz.</li><li>No modo Usar, clique numa porta ou janela para abrir ou trancar.</li></ol></details>
+<script type="module">
+import OBR,{K,PRESETS} from "./common.js";
+const $=id=>document.getElementById(id); let l;
+for(const [k,v] of Object.entries(PRESETS))$("p").add(new Option(v.nome,k));
+const save=()=>{l={...l,r:+$("r").value,angle:+$("angle").value,color:$("color").value,fx:$("fx").value,reveal:$("reveal").checked};
+ $("o").value=l.r;try{localStorage.setItem(K,JSON.stringify(l))}catch{}};
+const load=()=>{l={...PRESETS[$("p").value]};for(const k of ["r","angle","color","fx"])$(k).value=l[k];$("reveal").checked=false;save()};
+load();$("p").onchange=load;for(const k of ["r","angle","color","fx","reveal"])$(k).oninput=save;
+OBR.onReady(async()=>{
+ if(await OBR.player.getRole()!=="GM"){$("gm").remove();return}
+ const sel=async fn=>{const ids=await OBR.player.getSelection();if(!ids?.length)return OBR.notification.show("Selecione um token ou uma luz primeiro.");
+  await OBR.scene.items.updateItems(ids,items=>items.forEach(fn))};
+ $("apply").onclick=()=>sel(i=>i.metadata[K]={...i.metadata[K],light:l});
+ $("remove").onclick=()=>sel(i=>{if(i.metadata[K])delete i.metadata[K].light});
+ $("all").onclick=async()=>{const lit=await OBR.scene.items.getItems(i=>i.metadata[K]?.light);const off=lit.some(i=>!i.metadata[K].light.off);
+  await OBR.scene.items.updateItems(lit.map(i=>i.id),items=>items.forEach(i=>i.metadata[K].light.off=off))};
+ $("mkkey").onclick=()=>{const key=$("kname").value.trim();if(!key)return OBR.notification.show("Dê um nome à chave.");
+  sel(i=>{i.metadata[K]={...i.metadata[K],key,owner:null};i.visible=true})};
+ $("fog").onclick=()=>OBR.scene.fog.setFilled(true);
+});
+</script>
