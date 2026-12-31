@@ -34,6 +34,10 @@ box-shadow:6px 6px 0 #4a3a18,12px 14px 18px #0009;transform:rotateX(12deg) rotat
 .sway .c{animation:sway 1.8s}@keyframes sway{25%{transform:skewX(5deg)}50%{transform:skewX(-3.5deg)}75%{transform:skewX(1.5deg)}}
 .slam{animation:slam .3s 1.05s}@keyframes slam{30%{translate:-4px 2px}70%{translate:3px -1px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{padding:10px}h1{font-size:17px}#frame{width:120px;height:160px;transform-origin:top}
+.porta .a:before{top:72px}body.lock #frame,body.lock #curt,body.lock #knock,body.peek #frame,body.peek #open,body.peek #curt{display:none}
+body{animation:pop .25s ease-out}@keyframes pop{from{opacity:0;scale:.92}}
+#eye{width:180px;height:180px;animation:iris .6s ease-out}@keyframes iris{from{clip-path:circle(0)}to{clip-path:circle(75%)}}
 </style>
 <h1 id="t"></h1><div id="frame"><div class="leaf a"></div><div class="leaf b"></div><div class="c l"></div><div class="c d"></div></div>
 <div id="lock"></div><div class="row"><button id="open"></button><button id="curt">Cortina</button><button id="peek">Olho mágico</button><button id="knock">Bater</button><button id="x">Sair</button></div>
@@ -41,7 +45,7 @@ box-shadow:6px 6px 0 #4a3a18,12px 14px 18px #0009;transform:rotateX(12deg) rotat
 <script type="module">
 import OBR,{K,CH,tone,sound} from "./common.js";
 const $=i=>document.getElementById(i), id=new URLSearchParams(location.search).get("id");
-let d,gm,digits=[],prev;
+let d,gm,digits=[],prev;const view=new URLSearchParams(location.search).get("view");document.body.className=view;
 let prevC;
 const send=op=>OBR.broadcast.sendMessage(CH,{t:"act",id,op,code:digits.join("")},{destination:"ALL"});
 function lockUI(){
@@ -90,7 +94,8 @@ OBR.onReady(async()=>{
  await read(); if(gm)gmUI(); OBR.scene.items.onChange(read);
  OBR.broadcast.onMessage(CH,({data:m})=>{if(m.t==="res"&&m.to===me){$("msg").textContent=m.msg;const p=$("pad");if(p){p.classList.remove("shake");void p.offsetWidth;p.classList.add(m.msg?"shake":"ok")}}});
  $("open").onclick=()=>{$("key")?.classList.add("turn");setTimeout(()=>send("abrir"),$("key")?700:0)};
- $("knock").onclick=()=>send("bater"); $("curt").onclick=()=>send("cortina"); $("x").onclick=()=>OBR.modal.close("luz-porta");
+ $("knock").onclick=()=>send("bater"); $("curt").onclick=()=>send("cortina"); $("x").onclick=()=>OBR.popover.close("luz-porta");
+ if(view==="peek")setTimeout(()=>$("peek").click(),50);
  $("peek").onclick=()=>{const v=$("view");v.innerHTML='<div id="eye"></div>';if(d.img)$("eye").style.backgroundImage=`url("${encodeURI(d.img)}")`;$("eye").textContent=d.txt||""};
 });
 </script>
