@@ -1,1 +1,1 @@
-{"name":"Luz e Sombra","version":"0.5.1","manifest_version":1,"background_url":"/background.html","action":{"title":"Luz e Sombra","icon":"/icon.svg","popover":"/index.html","width":320,"height":430}}
+{"name":"Luz e Sombra","version":"0.5.1","manifest_version":1,"background_url":"/luz-e-sombra-owlbear/background.html","action":{"title":"Luz e Sombra","icon":"/luz-e-sombra-owlbear/icon.svg","popover":"/luz-e-sombra-owlbear/index.html","width":320,"height":430}}
